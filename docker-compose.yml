@@ -1,0 +1,49 @@
+version: "3.9"
+
+services:
+  # ── Endee vector database ───────────────────────
+  endee:
+    image: endeeio/endee-server:latest
+    container_name: endee-server
+    ports:
+      - "8080:8080"
+    ulimits:
+      nofile: 100000
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "200m"
+        max-file: "5"
+    environment:
+      NDD_NUM_THREADS: 0          # auto-detect CPU threads
+      NDD_AUTH_TOKEN: ""          # set to a secret token to enable auth
+    volumes:
+      - endee-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Smart Doc Q&A app ───────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: smart-doc-qa
+    ports:
+      - "8501:8501"
+    environment:
+      ENDEE_HOST: "http://endee:8080"
+      ENDEE_AUTH_TOKEN: ""
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"   # pass in from shell if available
+    volumes:
+      - ./data:/app/data                       # mount local docs folder
+    depends_on:
+      endee:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  endee-data:

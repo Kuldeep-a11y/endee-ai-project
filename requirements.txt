@@ -1,0 +1,19 @@
+# Smart Document Q&A — Python dependencies
+
+# Endee vector database SDK
+# endee removed
+
+# Embedding model
+sentence-transformers>=2.7.0
+
+# Web UI (optional but recommended)
+streamlit>=1.35.0
+
+# LLM integration (optional — for GPT-4o-mini answers)
+openai>=1.30.0
+
+# Utilities
+numpy>=1.26.0
+
+# Testing
+pytest>=8.0.0
